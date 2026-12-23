@@ -33,7 +33,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        moveTaskToBack(true);
+        web.evaluateJavascript("!!(window.closeViz&&closeViz())", r -> {
+            if (!"true".equals(r)) moveTaskToBack(true);
+        });
     }
 
     @Override
