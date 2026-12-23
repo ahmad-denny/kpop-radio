@@ -6,7 +6,7 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170f2e;--card:#231843;--ink:#f4efff;--mute:#a99dcc;--pink:#ff4fa0;--mint:#4ff0d8;--line:#3a2b66}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-header{text-align:center}header span{color:var(--pink)}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{padding:9px 2px}[hidden]{display:none}.panel{min-height:330px}
+header{text-align:center}header span{color:var(--pink)}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}nav button{padding:9px 2px}[hidden]{display:none}.panel{min-height:330px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 h1{margin:0;font-size:28px;font-weight:900}h2{margin:0 0 8px;font-size:16px}
 canvas{width:100%;height:150px;display:block}
@@ -34,9 +34,15 @@ header h1{font-size:22px}header,nav,main>section:not(.panel){flex:none}
 .row{margin:4px 0}#eq input{height:clamp(70px,24vh,180px)}
 canvas{height:clamp(50px,13vh,150px)}
 @media(orientation:landscape) and (max-height:500px){header,canvas{display:none}}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:11px}
+button.on{color:var(--on,#fff)}#themes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#themes button{display:grid;gap:3px;text-align:left;padding:6px 8px;font-size:12px;line-height:1.25}
+#themes button.on{background:var(--card);color:var(--ink);border:2px solid var(--pink)}
+#themes i{display:flex;height:8px;border-radius:4px;overflow:hidden}#themes b{flex:1}
 </style></head><body><main>
 <header><h1>Radio K-Pop</h1><div>Made with <span aria-label="love">♥</span> for NSA</div></header>
-<nav><button data-p="pStasiun" class="on">Stasiun</button><button data-p="pLirik">Lirik</button><button data-p="pEqualizer">Equalizer</button><button data-p="pEfek">Efek</button></nav>
+<nav><button data-p="pStasiun" class="on">Stasiun</button><button data-p="pLirik">Lirik</button><button data-p="pEqualizer">Equalizer</button><button data-p="pEfek">Efek</button><button data-p="pTema">Tema</button></nav>
 <section class="panel" id="pStasiun"><div class="row"><button id="tabAll" class="on">Semua</button><button id="tabFav">Favorit</button></div><ul id="list"></ul></section>
 <section class="panel" id="pLirik" hidden><div id="lyr"><p>Lirik muncul saat judul lagu diketahui.</p></div>
  <div class="row"><input id="manual" placeholder="Artis - Judul (cari manual)" style="flex:1;width:auto"><button id="find">Cari lirik</button></div>
@@ -45,6 +51,7 @@ canvas{height:clamp(50px,13vh,150px)}
 <section class="panel" id="pEfek" hidden><label>Flanger<input type="range" id="flanger" max="1" step=".01" value="0"></label>
  <label>Echo<input type="range" id="echo" max="1" step=".01" value="0"></label>
  <label>Reverb<input type="range" id="reverb" max="1" step=".01" value="0"></label><small id="fxnote"></small></section>
+<section class="panel" id="pTema" hidden><div id="themes"></div></section>
 <section>
  <div id="title">Pilih stasiun untuk mulai</div><small id="status"></small>
  <canvas id="viz"></canvas>
@@ -96,8 +103,8 @@ function start(useFx){
 fx.onerror=()=>{if(cur&&audio===fx)start(false)};
 plain.onerror=()=>{if(cur&&audio===plain)$('status').textContent='Stasiun tidak bisa diputar. Pilih stasiun lain.'};
 for(const a of[fx,plain]){
- a.onplaying=()=>{if(a===audio){$('status').textContent='Sedang diputar';$('play').textContent='Jeda'}};
- a.onpause=()=>{if(a===audio)$('play').textContent='Putar'};
+ a.onplaying=()=>{if(a===audio){$('status').textContent='Sedang diputar';label($('play'),'pause','Jeda')}};
+ a.onpause=()=>{if(a===audio)label($('play'),'play','Putar')};
 }
 function tune(s){
  initAudio();ctx.resume();cur=s;song=null;req++;lines=[];$('title').textContent=s.name;
@@ -168,6 +175,45 @@ const cv=$('viz'),g=cv.getContext('2d'),data=new Uint8Array(128);
  const w=cv.width/64,cs=getComputedStyle(document.body);
  for(let i=0;i<64;i++){const h=Math.max(3,data[i]/255*145);g.fillStyle=cs.getPropertyValue(i%8<4?'--pink':'--mint');g.fillRect(i*w,150-h,w-2,h)}
 })();
+
+const IC={play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',radio:'M4 9h16v11H4zM7 9l10-6M8 15h.01M13 13h4M13 16h4',
+lyric:'M9 18V5l11-2v13M9 18a3 2 0 11-6 0 3 2 0 016 0M20 16a3 2 0 11-6 0 3 2 0 016 0',eq:'M5 3v18M12 3v18M19 3v18M3 8h4M10 15h4M17 7h4',
+fx:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',theme:'M12 3a9 9 0 100 18c2 0 1-3 3-3h3c4 0 4-15-6-15M7 11h.01M10 7h.01M15 7h.01',
+list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',heart:'M12 20S3 14 3 8.5C3 4 9 3 12 7c3-4 9-3 9 1.500C21 14 12 20 12 20z',
+search:'M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5',back:'M11 6l-8 6 8 6zM21 6l-8 6 8 6z',next:'M13 6l8 6-8 6zM3 6l8 6-8 6z',
+vol:'M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 010 6',wave:'M2 12q3-8 5 0t5 0 5 0 5 0',echo:'M5 12h.01M9 8a6 6 0 010 8M13 5a10 10 0 010 14M17 2a14 14 0 010 20',
+room:'M3 21V9l9-6 9 6v12M8 21v-7h8v7',flat:'M3 12h18',mic:'M9 6a3 3 0 016 0v5a3 3 0 01-6 0zM5 11a7 7 0 0014 0M12 18v3'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+function label(el,n,t){el.innerHTML=ic(n)+' '+t}
+const deco=(els,names)=>els.forEach((e,i)=>e.insertAdjacentHTML('afterbegin',ic(names[i])+' '));
+deco([...document.querySelectorAll('nav button')],['radio','lyric','eq','fx','theme']);
+deco(['tabAll','tabFav','play','find','early','late'].map($),['list','heart','play','search','back','next']);
+deco([...$('presets').children],['flat','fx','echo','mic']);
+deco(['flanger','echo','reverb'].map(k=>$(k).parentNode),['wave','echo','room']);
+$('vol').previousElementSibling.innerHTML=ic('vol');
+
+const THEMES=[['Default','Radio K-Pop','#e0247a','#00a896'],
+['TVXQ','Cassiopeia, Pearl Red','#a6192e','#e0525f'],['Super Junior','E.L.F., Sapphire Blue','#0f4c9c','#3f7fd6'],
+['SHINee','SHINee World, Pearl Aqua','#88e2c3','#3fbf9f'],['Red Velvet','ReVeluv, Pastel Coral','#ff9e94','#ffc2b8'],
+['SEVENTEEN','CARAT, Rose Quartz & Serenity','#f7cac9','#92a8d1'],['TWICE','ONCE, Apricot & Neon Magenta','#ff3eb5','#ffc56e'],
+['EXO','EXO-L, Silver','#c0c4cc','#fff8e7'],['NCT','NCTzen, Pearl Neo Champagne','#d9e68c','#b5e655'],
+['Dreamcatcher','InSomnia','#101820','#8a2a2b','#f1c27d'],['Oh My Girl','Miracle','#f395c7','#9bcbeb','#b7a99a']];
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+const mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const dark=matchMedia('(prefers-color-scheme: dark)');
+let theme=Number(load('kp_theme'))||0;
+function paint(){
+ const t=THEMES[theme]||THEMES[0],d=dark.matches,a=t[0]=='Dreamcatcher'?t[3]:t[2],b=t[0]=='Dreamcatcher'?t[4]:t[3];
+ const base=d?'#121016':'#ffffff',to=d?'#ffffff':'#000000',c=rgb(a),light=c[0]*.3+c[1]*.6+c[2]*.1>150;
+ const v={pink:a,mint:mix(b,to,d?.3:.4),on:light?'#111111':'#ffffff',bg:mix(base,a,.14),card:mix(base,a,.06),line:mix(base,a,.35)};
+ for(const k in v)document.documentElement.style.setProperty('--'+k,v[k]);
+ document.querySelector('header span').style.color=mix(a,to,d?.3:.2);
+ [...$('themes').children].forEach((e,i)=>e.className=i==theme?'on':'');
+}
+THEMES.forEach((t,i)=>{const e=document.createElement('button');
+ e.innerHTML=`<i>${t.slice(2).map(c=>`<b style="background:${c}"></b>`).join('')}</i><strong>${t[0]}</strong><small>${t[1]}</small>`;
+ e.onclick=()=>{theme=i;save('kp_theme',i);paint()};$('themes').append(e)});
+dark.addEventListener('change',paint);paint();
 
 render();
 // stasiun tambahan dari Radio Browser (hanya https, non-HLS)
