@@ -159,6 +159,11 @@ Object.entries({Datar:[0,0,0,0,0,0,0,0,0,0],'K-Pop':[4,5,3,0,-1,1,3,4,3,2],Bass:
  const b=document.createElement('button');b.textContent=n;b.onclick=()=>$('eq').querySelectorAll('input').forEach((s,i)=>{s.value=v[i];s.oninput({target:s})});$('presets').append(b)});
 ['flanger','echo','reverb'].forEach(k=>$(k).oninput=e=>{if(wet[k])wet[k].gain.value=e.target.value});
 
+// pengaturan tersimpan
+const ctl=[...$('eq').querySelectorAll('input'),$('flanger'),$('echo'),$('reverb'),$('vol')];
+const keep=()=>save('kp_set',ctl.map(e=>e.value)),last=load('kp_set');
+ctl.forEach((e,i)=>{if(last[i]!=null){e.value=last[i];e.oninput({target:e})}e.addEventListener('input',keep)});
+$('presets').addEventListener('click',keep);
 const cv=$('viz'),g=cv.getContext('2d'),data=new Uint8Array(128);
 (function draw(){
  requestAnimationFrame(draw);
