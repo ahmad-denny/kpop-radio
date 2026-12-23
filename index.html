@@ -6,7 +6,7 @@
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170f2e;--card:#231843;--ink:#f4efff;--mute:#a99dcc;--pink:#ff4fa0;--mint:#4ff0d8;--line:#3a2b66}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-header{text-align:center}header span{color:var(--pink)}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}nav button{padding:9px 2px}[hidden]{display:none}.panel{min-height:330px}
+header{text-align:center}header span{color:var(--pink)}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{padding:9px 2px}[hidden]{display:none}.panel{min-height:330px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
 h1{margin:0;font-size:28px;font-weight:900}h2{margin:0 0 8px;font-size:16px}
 canvas{width:100%;height:150px;display:block}
@@ -40,21 +40,27 @@ button.on{color:var(--on,#fff)}#themes{display:grid;grid-template-columns:1fr 1f
 #themes button{display:grid;gap:3px;text-align:left;padding:6px 8px;font-size:12px;line-height:1.25}
 #themes button.on{background:var(--card);color:var(--ink);border:2px solid var(--pink)}
 #themes i{display:flex;height:8px;border-radius:4px;overflow:hidden}#themes b{flex:1}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#presets button{padding:7px 2px;white-space:nowrap;font-size:13px}
+#pEfek label{grid-template-columns:auto 1fr;margin:6px 0 14px}#pEfek input{grid-column:1/-1;width:100%}
+main>.panel{min-height:0}main>#player{display:flex;flex-direction:column;min-height:0}
+main.tall>.panel{flex:0 1 auto}main.tall>#player{flex:1}main.tall #viz{flex:1;height:0;min-height:50px}
+#viz{cursor:pointer}main.viz>nav,main.viz>.panel,main.viz #status,main.viz #player .row{display:none}
+main.viz>header,main.viz #viz{display:block}main.viz #title{text-align:center;font-size:20px;font-weight:700;margin-bottom:8px}
+main.viz #back{margin-top:10px}#lang{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+#lang button{padding:6px 2px}#themes #lang button.on{background:var(--pink);color:var(--on)}
 </style></head><body><main>
 <header><h1>Radio K-Pop</h1><div>Made with <span aria-label="love">♥</span> for NSA</div></header>
-<nav><button data-p="pStasiun" class="on">Stasiun</button><button data-p="pLirik">Lirik</button><button data-p="pEqualizer">Equalizer</button><button data-p="pEfek">Efek</button><button data-p="pTema">Tema</button></nav>
+<nav><button data-p="pStasiun" class="on">Stasiun</button><button data-p="pEqualizer">Equalizer</button><button data-p="pEfek">Efek</button><button data-p="pTema">Tema</button></nav>
 <section class="panel" id="pStasiun"><div class="row"><button id="tabAll" class="on">Semua</button><button id="tabFav">Favorit</button></div><ul id="list"></ul></section>
-<section class="panel" id="pLirik" hidden><div id="lyr"><p>Lirik muncul saat judul lagu diketahui.</p></div>
- <div class="row"><input id="manual" placeholder="Artis - Judul (cari manual)" style="flex:1;width:auto"><button id="find">Cari lirik</button></div>
- <div class="row"><small>Geser waktu lirik</small><button id="early">−1 dtk</button><button id="late">+1 dtk</button></div></section>
 <section class="panel" id="pEqualizer" hidden><div id="eq"></div><div class="row" id="presets"></div></section>
 <section class="panel" id="pEfek" hidden><label>Flanger<input type="range" id="flanger" max="1" step=".01" value="0"></label>
  <label>Echo<input type="range" id="echo" max="1" step=".01" value="0"></label>
  <label>Reverb<input type="range" id="reverb" max="1" step=".01" value="0"></label><small id="fxnote"></small></section>
 <section class="panel" id="pTema" hidden><div id="themes"></div></section>
-<section>
+<section id="player">
  <div id="title">Pilih stasiun untuk mulai</div><small id="status"></small>
- <canvas id="viz"></canvas>
+ <canvas id="viz" role="button" tabindex="0" aria-label="Visualizer"></canvas>
+ <button id="back" hidden></button>
  <div class="row">
   <button id="play">Putar</button>
   <span>Volume</span><input id="vol" type="range" min="0" max="1" step=".01" value=".8" style="flex:1;width:auto">
@@ -62,11 +68,21 @@ button.on{color:var(--on,#fff)}#themes{display:grid;grid-template-columns:1fr 1f
 </section>
 </main>
 <script>
+const EN={'Stasiun':'Stations','Efek':'Effects','Tema':'Theme','Semua':'All','Favorit':'Favorites','Datar':'Flat','Vokal':'Vocal','Putar':'Play','Jeda':'Pause','Kembali':'Back',
+'Pilih stasiun untuk mulai':'Pick a station to start','Menyambungkan…':'Connecting…','Sedang diputar':'Now playing','Tekan Putar sekali lagi.':'Press Play once more.',
+'Stasiun tidak bisa diputar. Pilih stasiun lain.':'This station cannot be played. Pick another one.','Daftar stasiun tambahan gagal dimuat.':'Could not load more stations.',
+'Belum ada favorit. Tekan ♡ di stasiun.':'No favorites yet. Tap ♡ on a station.','Ubah favorit':'Toggle favorite',
+'Stasiun ini menolak akses audio, jadi equalizer, efek, dan spektrum tidak aktif.':'This station blocks audio access, so equalizer, effects and spectrum are off.'};
+let lang='id',msg='',noFx=false;
+try{lang=JSON.parse(localStorage.getItem('kp_lang'))||'id'}catch(e){}
+const tr=s=>lang=='en'&&EN[s]||s;
+function say(s){msg=s;const e=document.getElementById('status');e.textContent=tr(s);
+ document.getElementById('fxnote').textContent=noFx?tr('Stasiun ini menolak akses audio, jadi equalizer, efek, dan spektrum tidak aktif.'):''}
 const $=id=>document.getElementById(id);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let favs=load('kp_fav'),favOnly=false,cur=null,song=null,ws,beat,lines=[],t0=0,shift=0,req=0;
-let stations=[{name:'LISTEN.moe K-Pop (judul & lirik otomatis)',url:'https://listen.moe/kpop/fallback',moe:true}];
+let favs=load('kp_fav'),favOnly=false,cur=null,song=null,ws,beat;
+let stations=[{name:'LISTEN.moe K-Pop (auto title)',url:'https://listen.moe/kpop/fallback',moe:true}];
 let fx=new Audio(),plain=new Audio(),audio=fx,ctx,an,bands=[],wet={};
 fx.crossOrigin='anonymous';
 
@@ -97,19 +113,18 @@ function initAudio(){
 function start(useFx){
  fx.pause();plain.pause();audio=useFx?fx:plain;
  audio.src=cur.url;audio.volume=$('vol').value;
- $('status').textContent='Menyambungkan…';$('fxnote').textContent=useFx?'':'Stasiun ini menolak akses audio, jadi equalizer, efek, dan spektrum tidak aktif.';
- audio.play().catch(e=>{if(e.name=='NotAllowedError')$('status').textContent='Tekan Putar sekali lagi.'});
+ say('Menyambungkan…');noFx=!useFx;say(msg);
+ audio.play().catch(e=>{if(e.name=='NotAllowedError')say('Tekan Putar sekali lagi.')});
 }
 fx.onerror=()=>{if(cur&&audio===fx)start(false)};
-plain.onerror=()=>{if(cur&&audio===plain)$('status').textContent='Stasiun tidak bisa diputar. Pilih stasiun lain.'};
+plain.onerror=()=>{if(cur&&audio===plain)say('Stasiun tidak bisa diputar. Pilih stasiun lain.')};
 for(const a of[fx,plain]){
- a.onplaying=()=>{if(a===audio){$('status').textContent='Sedang diputar';label($('play'),'pause','Jeda')}};
- a.onpause=()=>{if(a===audio)label($('play'),'play','Putar')};
+ a.onplaying=()=>{if(a===audio){say('Sedang diputar');label($('play'),'pause',tr('Jeda'))}};
+ a.onpause=()=>{if(a===audio)label($('play'),'play',tr('Putar'))};
 }
 function tune(s){
- initAudio();ctx.resume();cur=s;song=null;req++;lines=[];$('title').textContent=s.name;
+ initAudio();ctx.resume();cur=s;song=null;$('title').textContent=s.name;
  stopMeta();start(true);render();
- $('lyr').innerHTML='<p>'+(s.moe?'Menunggu judul lagu…':'Stasiun ini tidak mengirim judul. Ketik Artis - Judul di bawah.')+'</p>';
  if(s.moe)meta();
 }
 function stopMeta(){clearInterval(beat);if(ws){ws.onclose=null;ws.close();ws=null}}
@@ -118,48 +133,25 @@ function meta(){
  ws.onmessage=e=>{const m=JSON.parse(e.data);
   if(m.op==0){clearInterval(beat);beat=setInterval(()=>ws.send('{"op":9}'),m.d.heartbeat)}
   if(m.op==1&&m.d.song){const s=m.d.song,ar=(s.artists||[]).map(a=>a.name||a.nameRomaji).join(', ');
-   song={title:s.title,artist:ar};t0=Date.parse(m.d.startTime)||Date.now();shift=0;
-   $('title').textContent=ar+' - '+s.title;lyrics(ar.split(',')[0]+' '+s.title)}};
+   song={title:s.title,artist:ar};
+   $('title').textContent=ar+' - '+s.title}};
  ws.onclose=()=>{clearInterval(beat);setTimeout(()=>{if(cur&&cur.moe)meta()},5000)};
 }
-async function lyrics(q){
- const id=++req,box=$('lyr');box.innerHTML='<p>Mencari lirik…</p>';lines=[];
- try{
-  const r=await(await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q))).json();
-  if(id!=req)return;
-  const hit=r.find(x=>x.syncedLyrics)||r.find(x=>x.plainLyrics);
-  if(!hit){box.innerHTML='<p>Lirik tidak ditemukan. Coba cari manual.</p>';return}
-  box.innerHTML='';
-  (hit.syncedLyrics||hit.plainLyrics).split('\n').forEach(l=>{
-   const m=l.match(/^\[(\d+):([\d.]+)\](.*)/),p=document.createElement('p');
-   p.textContent=m?m[3]||'♪':l;box.append(p);if(m)lines.push({t:+m[1]*60+ +m[2],p})});
- }catch(e){if(id==req)box.innerHTML='<p>Gagal mengambil lirik. Periksa koneksi internet.</p>'}
-}
-setInterval(()=>{
- if(!lines.length)return;
- const now=(Date.now()-t0)/1000+shift;let on;
- for(const l of lines)if(l.t<=now)on=l;
- if(on&&!on.p.classList.contains('now')){lines.forEach(l=>l.p.classList.remove('now'));on.p.classList.add('now');
-  $('lyr').scrollTop=on.p.offsetTop-110}
-},300);
-
 function item(ul,text,onPick,mark,onMark){
  const li=document.createElement('li'),a=document.createElement('button'),b=document.createElement('button');
- a.textContent=text;a.onclick=onPick;b.textContent=mark;b.onclick=onMark;b.ariaLabel='Ubah favorit';li.append(a,b);ul.append(li);return a;
+ a.textContent=text;a.onclick=onPick;b.textContent=mark;b.onclick=onMark;b.ariaLabel=tr('Ubah favorit');li.append(a,b);ul.append(li);return a;
 }
 function render(){
  $('list').innerHTML='';
  (favOnly?favs:stations).forEach(s=>{const f=favs.some(x=>x.url==s.url);
   const a=item($('list'),s.name,()=>tune(s),f?'♥':'♡',()=>{favs=f?favs.filter(x=>x.url!=s.url):[...favs,s];save('kp_fav',favs);render()});
   if(cur&&cur.url==s.url)a.className='on'});
- if(!$('list').children.length)$('list').textContent='Belum ada favorit. Tekan ♡ di stasiun.';
+ if(!$('list').children.length)$('list').textContent=tr('Belum ada favorit. Tekan ♡ di stasiun.');
 }
 $('play').onclick=()=>{if(!cur)return tune(stations[0]);ctx.resume();audio.paused?start(audio===fx):audio.pause()};
 $('vol').oninput=e=>fx.volume=plain.volume=e.target.value;
 $('tabAll').onclick=$('tabFav').onclick=e=>{favOnly=e.target.id=='tabFav';$('tabFav').className=favOnly?'on':'';$('tabAll').className=favOnly?'':'on';render()};
-$('find').onclick=()=>{const q=$('manual').value.trim();if(q){t0=Date.now();shift=0;lyrics(q.replace(' - ',' '))}};
-$('early').onclick=()=>shift--;$('late').onclick=()=>shift++;
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.p).hidden=x!==b}));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.p).hidden=x!==b;if(x===b)document.querySelector('main').classList.toggle('tall',b.dataset.p=='pEqualizer'||b.dataset.p=='pEfek')}));
 ['31','62','125','250','500','1k','2k','4k','8k','16k'].forEach((f,i)=>{
  $('eq').insertAdjacentHTML('beforeend',`<div><input type="range" min="-12" max="12" value="0" aria-label="${f} Hz"><br>${f}</div>`);
  $('eq').querySelectorAll('input')[i].oninput=e=>{if(bands[i])bands[i].gain.value=e.target.value}});
@@ -170,10 +162,10 @@ Object.entries({Datar:[0,0,0,0,0,0,0,0,0,0],'K-Pop':[4,5,3,0,-1,1,3,4,3,2],Bass:
 const cv=$('viz'),g=cv.getContext('2d'),data=new Uint8Array(128);
 (function draw(){
  requestAnimationFrame(draw);
- if(cv.width!=cv.clientWidth){cv.width=cv.clientWidth;cv.height=150}
- g.clearRect(0,0,cv.width,150);if(an)an.getByteFrequencyData(data);
+ const H=cv.clientHeight;if(cv.width!=cv.clientWidth||cv.height!=H){cv.width=cv.clientWidth;cv.height=H}
+ g.clearRect(0,0,cv.width,H);if(an)an.getByteFrequencyData(data);
  const w=cv.width/64,cs=getComputedStyle(document.body);
- for(let i=0;i<64;i++){const h=Math.max(3,data[i]/255*145);g.fillStyle=cs.getPropertyValue(i%8<4?'--pink':'--mint');g.fillRect(i*w,150-h,w-2,h)}
+ for(let i=0;i<64;i++){const h=Math.max(3,data[i]/255*(H-4));g.fillStyle=cs.getPropertyValue(i%8<4?'--pink':'--mint');g.fillRect(i*w,H-h,w-2,h)}
 })();
 
 const IC={play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',radio:'M4 9h16v11H4zM7 9l10-6M8 15h.01M13 13h4M13 16h4',
@@ -186,8 +178,8 @@ room:'M3 21V9l9-6 9 6v12M8 21v-7h8v7',flat:'M3 12h18',mic:'M9 6a3 3 0 016 0v5a3 
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 function label(el,n,t){el.innerHTML=ic(n)+' '+t}
 const deco=(els,names)=>els.forEach((e,i)=>e.insertAdjacentHTML('afterbegin',ic(names[i])+' '));
-deco([...document.querySelectorAll('nav button')],['radio','lyric','eq','fx','theme']);
-deco(['tabAll','tabFav','play','find','early','late'].map($),['list','heart','play','search','back','next']);
+deco([...document.querySelectorAll('nav button')],['radio','eq','fx','theme']);
+deco(['tabAll','tabFav','play'].map($),['list','heart','play']);
 deco([...$('presets').children],['flat','fx','echo','mic']);
 deco(['flanger','echo','reverb'].map(k=>$(k).parentNode),['wave','echo','room']);
 $('vol').previousElementSibling.innerHTML=ic('vol');
@@ -208,16 +200,38 @@ function paint(){
  const v={pink:a,mint:mix(b,to,d?.3:.4),on:light?'#111111':'#ffffff',bg:mix(base,a,.14),card:mix(base,a,.06),line:mix(base,a,.35)};
  for(const k in v)document.documentElement.style.setProperty('--'+k,v[k]);
  document.querySelector('header span').style.color=mix(a,to,d?.3:.2);
- [...$('themes').children].forEach((e,i)=>e.className=i==theme?'on':'');
+ [...$('themes').querySelectorAll(':scope>button')].forEach((e,i)=>e.className=i==theme?'on':'');
 }
 THEMES.forEach((t,i)=>{const e=document.createElement('button');
  e.innerHTML=`<i>${t.slice(2).map(c=>`<b style="background:${c}"></b>`).join('')}</i><strong>${t[0]}</strong><small>${t[1]}</small>`;
  e.onclick=()=>{theme=i;save('kp_theme',i);paint()};$('themes').append(e)});
 dark.addEventListener('change',paint);paint();
 
-render();
+const lg=document.createElement('div');lg.id='lang';
+IC.globe='M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18-3-3-3-15 0-18';
+lg.innerHTML=ic('globe')+'<button data-l="id">ID</button><button data-l="en">EN</button>';$('themes').append(lg);
+lg.querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;save('kp_lang',lang);applyLang()});
+function applyLang(){
+ document.documentElement.lang=lang;
+ const set=(el,s)=>el.lastChild.textContent=tr(s);
+ document.querySelectorAll('nav button').forEach((b,i)=>set(b,['Stasiun','Equalizer','Efek','Tema'][i]));
+ set($('tabAll'),'Semua');set($('tabFav'),'Favorit');
+ [...$('presets').children].forEach((b,i)=>set(b,['Datar','K-Pop','Bass','Vokal'][i]));
+ audio.paused?label($('play'),'play',tr('Putar')):label($('play'),'pause',tr('Jeda'));
+ label($('back'),'back',tr('Kembali'));
+ if(!cur)$('title').textContent=tr('Pilih stasiun untuk mulai');
+ say(msg);lg.querySelectorAll('button').forEach(b=>b.className=b.dataset.l==lang?'on':'');render();
+}
+function showViz(on){const m=document.querySelector('main');m.classList.toggle('viz',on);
+ if(on){m.dataset.tall=m.classList.contains('tall');m.classList.add('tall')}else m.classList.toggle('tall',m.dataset.tall=='true');
+ $('back').hidden=!on}
+window.closeViz=()=>{if($('back').hidden)return false;showViz(false);return true};
+cv.onclick=()=>{if($('back').hidden)showViz(true)};
+cv.onkeydown=e=>{if(e.key=='Enter')cv.onclick()};
+$('back').onclick=()=>showViz(false);
+applyLang();
 // stasiun tambahan dari Radio Browser (hanya https, non-HLS)
 fetch('https://de1.api.radio-browser.info/json/stations/search?tag=kpop&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=40')
 .then(r=>r.json()).then(r=>{stations.push(...r.filter(s=>!s.hls).map(s=>({name:s.name.trim(),url:s.url_resolved})));render()})
-.catch(()=>$('status').textContent='Daftar stasiun tambahan gagal dimuat.');
+.catch(()=>say('Daftar stasiun tambahan gagal dimuat.'));
 </script></body></html>
