@@ -5,9 +5,10 @@
 :root{--bg:#f3efff;--card:#fff;--ink:#21163d;--mute:#6d628a;--pink:#e0247a;--mint:#00a896;--line:#dcd3f2}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#170f2e;--card:#231843;--ink:#f4efff;--mute:#a99dcc;--pink:#ff4fa0;--mint:#4ff0d8;--line:#3a2b66}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+main{max-width:920px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+header{text-align:center}header span{color:var(--pink)}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}nav button{padding:9px 2px}[hidden]{display:none}.panel{min-height:330px}
 section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
-.full{grid-column:1/-1}h1{margin:0;font-size:28px;font-weight:900}h2{margin:0 0 8px;font-size:16px}
+h1{margin:0;font-size:28px;font-weight:900}h2{margin:0 0 8px;font-size:16px}
 canvas{width:100%;height:150px;display:block}
 button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
 button{cursor:pointer}button.on{background:var(--pink);border-color:var(--pink);color:#fff}
@@ -21,31 +22,43 @@ label{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;mar
 #lyr{height:260px;overflow:auto;text-align:center;position:relative}
 #lyr p{margin:8px 0;color:var(--mute)}#lyr p.now{color:var(--mint);font-weight:800;font-size:19px}
 small{color:var(--mute)}
+/* pas satu layar */
+html,body{height:100%;overflow:hidden}
+main{height:100%;display:flex;flex-direction:column;gap:8px;padding:8px}
+header h1{font-size:22px}header,nav,main>section:not(.panel){flex:none}
+.panel{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:10px}
+.panel::-webkit-scrollbar,#lyr::-webkit-scrollbar{display:none}
+#pStasiun:not([hidden]),#pLirik:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+#list{flex:1;min-height:0;max-height:none;overflow-y:auto}
+#lyr{flex:1;min-height:0;height:auto;scrollbar-width:none}
+.row{margin:4px 0}#eq input{height:clamp(70px,24vh,180px)}
+canvas{height:clamp(50px,13vh,150px)}
+@media(orientation:landscape) and (max-height:500px){header,canvas{display:none}}
 </style></head><body><main>
-<section class="full">
- <h1>Radio K-Pop</h1>
+<header><h1>Radio K-Pop</h1><div>Made with <span aria-label="love">♥</span> for NSA</div></header>
+<nav><button data-p="pStasiun" class="on">Stasiun</button><button data-p="pLirik">Lirik</button><button data-p="pEqualizer">Equalizer</button><button data-p="pEfek">Efek</button></nav>
+<section class="panel" id="pStasiun"><div class="row"><button id="tabAll" class="on">Semua</button><button id="tabFav">Favorit</button></div><ul id="list"></ul></section>
+<section class="panel" id="pLirik" hidden><div id="lyr"><p>Lirik muncul saat judul lagu diketahui.</p></div>
+ <div class="row"><input id="manual" placeholder="Artis - Judul (cari manual)" style="flex:1;width:auto"><button id="find">Cari lirik</button></div>
+ <div class="row"><small>Geser waktu lirik</small><button id="early">−1 dtk</button><button id="late">+1 dtk</button></div></section>
+<section class="panel" id="pEqualizer" hidden><div id="eq"></div><div class="row" id="presets"></div></section>
+<section class="panel" id="pEfek" hidden><label>Flanger<input type="range" id="flanger" max="1" step=".01" value="0"></label>
+ <label>Echo<input type="range" id="echo" max="1" step=".01" value="0"></label>
+ <label>Reverb<input type="range" id="reverb" max="1" step=".01" value="0"></label><small id="fxnote"></small></section>
+<section>
  <div id="title">Pilih stasiun untuk mulai</div><small id="status"></small>
  <canvas id="viz"></canvas>
  <div class="row">
-  <button id="play">Putar</button><button id="favSong">Simpan lagu ♡</button>
+  <button id="play">Putar</button>
   <span>Volume</span><input id="vol" type="range" min="0" max="1" step=".01" value=".8" style="flex:1;width:auto">
  </div>
 </section>
-<section><h2>Stasiun</h2><div class="row"><button id="tabAll" class="on">Semua</button><button id="tabFav">Favorit</button></div><ul id="list"></ul></section>
-<section><h2>Lirik otomatis</h2><div id="lyr"><p>Lirik muncul saat judul lagu diketahui.</p></div>
- <div class="row"><input id="manual" placeholder="Artis - Judul (cari manual)" style="flex:1;width:auto"><button id="find">Cari lirik</button></div>
- <div class="row"><small>Geser waktu lirik</small><button id="early">−1 dtk</button><button id="late">+1 dtk</button></div></section>
-<section><h2>Equalizer</h2><div id="eq"></div><div class="row" id="presets"></div></section>
-<section><h2>Efek</h2><label>Flanger<input type="range" id="flanger" max="1" step=".01" value="0"></label>
- <label>Echo<input type="range" id="echo" max="1" step=".01" value="0"></label>
- <label>Reverb<input type="range" id="reverb" max="1" step=".01" value="0"></label><small id="fxnote"></small></section>
-<section class="full"><h2>Lagu tersimpan</h2><ul id="songs"></ul></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let favs=load('kp_fav'),songs=load('kp_song'),favOnly=false,cur=null,song=null,ws,beat,lines=[],t0=0,shift=0,req=0;
+let favs=load('kp_fav'),favOnly=false,cur=null,song=null,ws,beat,lines=[],t0=0,shift=0,req=0;
 let stations=[{name:'LISTEN.moe K-Pop (judul & lirik otomatis)',url:'https://listen.moe/kpop/fallback',moe:true}];
 let fx=new Audio(),plain=new Audio(),audio=fx,ctx,an,bands=[],wet={};
 fx.crossOrigin='anonymous';
@@ -128,22 +141,18 @@ function item(ul,text,onPick,mark,onMark){
  a.textContent=text;a.onclick=onPick;b.textContent=mark;b.onclick=onMark;b.ariaLabel='Ubah favorit';li.append(a,b);ul.append(li);return a;
 }
 function render(){
- $('list').innerHTML='';$('songs').innerHTML='';
+ $('list').innerHTML='';
  (favOnly?favs:stations).forEach(s=>{const f=favs.some(x=>x.url==s.url);
   const a=item($('list'),s.name,()=>tune(s),f?'♥':'♡',()=>{favs=f?favs.filter(x=>x.url!=s.url):[...favs,s];save('kp_fav',favs);render()});
   if(cur&&cur.url==s.url)a.className='on'});
  if(!$('list').children.length)$('list').textContent='Belum ada favorit. Tekan ♡ di stasiun.';
- songs.forEach((t,i)=>item($('songs'),t,()=>{$('manual').value=t;t0=Date.now();lyrics(t.replace(' - ',' '))},'✕',()=>{songs.splice(i,1);save('kp_song',songs);render()}));
- if(!songs.length)$('songs').textContent='Belum ada lagu tersimpan.';
 }
 $('play').onclick=()=>{if(!cur)return tune(stations[0]);ctx.resume();audio.paused?start(audio===fx):audio.pause()};
 $('vol').oninput=e=>fx.volume=plain.volume=e.target.value;
-$('favSong').onclick=()=>{const t=song?song.artist+' - '+song.title:$('manual').value.trim();
- if(!t){$('status').textContent='Judul belum diketahui. Ketik di kotak cari lirik dulu.';return}
- if(!songs.includes(t)){songs.unshift(t);save('kp_song',songs);render()}};
 $('tabAll').onclick=$('tabFav').onclick=e=>{favOnly=e.target.id=='tabFav';$('tabFav').className=favOnly?'on':'';$('tabAll').className=favOnly?'':'on';render()};
 $('find').onclick=()=>{const q=$('manual').value.trim();if(q){t0=Date.now();shift=0;lyrics(q.replace(' - ',' '))}};
 $('early').onclick=()=>shift--;$('late').onclick=()=>shift++;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.p).hidden=x!==b}));
 ['31','62','125','250','500','1k','2k','4k','8k','16k'].forEach((f,i)=>{
  $('eq').insertAdjacentHTML('beforeend',`<div><input type="range" min="-12" max="12" value="0" aria-label="${f} Hz"><br>${f}</div>`);
  $('eq').querySelectorAll('input')[i].oninput=e=>{if(bands[i])bands[i].gain.value=e.target.value}});
